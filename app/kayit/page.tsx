@@ -39,7 +39,11 @@ export default function KayitSayfasi() {
           ? "Bu e-posta adresiyle zaten bir hesap var."
           : error.code === "weak_password"
             ? "Şifre çok zayıf. Daha uzun bir şifre seçin."
-            : "Hesap açılamadı: " + error.message
+            : error.code === "over_email_send_rate_limit"
+              ? "Hesap açılamadı: doğrulama e-postası gönderme sınırı aşıldı. Supabase panelinde \"Confirm email\" ayarı kapatılmalı ya da bir süre sonra tekrar denenmeli."
+              : error.code === "email_address_invalid"
+                ? "Geçersiz e-posta adresi."
+                : "Hesap açılamadı: " + error.message
       );
       return;
     }
