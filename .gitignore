@@ -1,0 +1,25 @@
+# bağımlılıklar
+node_modules/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# ortam değişkenleri (GitHub'a EKLENMEZ)
+.env
+.env.local
+.env*.local
+
+# Vercel
+.vercel
+
+# Supabase yerel durum
+supabase/.temp/
+supabase/.branches/
+
+# diğer
+.DS_Store
+npm-debug.log*
+testler/ekran-goruntuleri/
