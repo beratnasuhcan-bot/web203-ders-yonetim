@@ -5,6 +5,8 @@ WEB 203 Veritabanı Yönetim Sistemleri dersinin final projesi. Öğrenci, öğr
 - **Veritabanı, kimlik doğrulama, dosya depolama:** Supabase (PostgreSQL, Auth, Storage, RLS)
 - **Arayüz:** Next.js 16 (App Router) + `@supabase/ssr`
 - **Yayın:** Vercel
+- **Canlı adres:** https://web203-ders-yonetim-berratt.vercel.app
+- **GitHub:** https://github.com/beratnasuhcan-bot/web203-ders-yonetim
 
 > Projenin odağı veri modeli, veritabanı kısıtları ve erişim kurallarıdır. Bütün kurallar **veritabanında** (kısıtlar, tetikleyiciler, sütun yetkileri ve RLS politikalarıyla) uygulanır. Kullanıcı uygulamayı atlayıp Supabase'e doğrudan istek gönderse de aynı kurallar geçerlidir. Bu durum `testler/rls-testi.mjs` ile 114 ayrı kontrolle doğrulanmıştır.
 
