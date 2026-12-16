@@ -691,3 +691,22 @@ to authenticated
 using (bucket_id = 'teslim-dosyalari' and (select public.rolum()) = 'yonetici');
 
 -- Güncelleme ve silme kuralı yoktur: teslim edilen dosya değiştirilemez.
+
+
+-- =====================================================================
+-- 7) FONKSİYON YETKİLERİ
+--    Tetikleyici fonksiyonları yalnızca tetikleyici olarak çalışır;
+--    Data API'den (/rpc) çağrılmalarına gerek yoktur. rolum() kuralların
+--    içinde kullanıldığı için yalnızca giriş yapmış kullanıcıya açıktır.
+-- =====================================================================
+
+revoke execute on function public.yeni_kullanici(),
+  public.rol_degisikligi_kontrol(),
+  public.ders_ogretmen_kontrol(),
+  public.kayit_ogrenci_kontrol(),
+  public.teslim_olusturma_kontrol(),
+  public.teslim_puanlama_zamani()
+  from public, anon, authenticated;
+
+revoke execute on function public.rolum() from public, anon;
+grant execute on function public.rolum() to authenticated;
