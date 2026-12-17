@@ -7,6 +7,7 @@ WEB 203 Veritabanı Yönetim Sistemleri dersinin final projesi. Öğrenci, öğr
 - **Yayın:** Vercel
 - **Canlı adres:** https://web203-ders-yonetim-berratt.vercel.app
 - **GitHub:** https://github.com/beratnasuhcan-bot/web203-ders-yonetim
+- **Örnek hesaplar ve gösterim:** [GOSTERIM.md](GOSTERIM.md)
 
 > Projenin odağı veri modeli, veritabanı kısıtları ve erişim kurallarıdır. Bütün kurallar **veritabanında** (kısıtlar, tetikleyiciler, sütun yetkileri ve RLS politikalarıyla) uygulanır. Kullanıcı uygulamayı atlayıp Supabase'e doğrudan istek gönderse de aynı kurallar geçerlidir. Bu durum `testler/rls-testi.mjs` ile 114 ayrı kontrolle doğrulanmıştır.
 
@@ -113,6 +114,7 @@ Kurallar derste anlatılan biçimde yazılmıştır: her rol için ayrı, adı c
 |---|---|---|
 | `testler/rls-testi.mjs` | Uygulamayı kullanmadan **doğrudan Supabase API'sine** öğrenci/öğretmen/yönetici/oturumsuz kullanıcı olarak istek gönderir. Bütün kısıtları, RLS'i ve Storage kurallarını dener. | **114 / 114 başarılı** |
 | Ders 04'teki tasarım denetim sorgusu | Tablo adları, anahtarlar, yabancı anahtar türleri, `on delete` seçenekleri, `not null`, tekrar eden eşleşmeler | **TAMAM – HATA yok, uyarı yok** |
+| `testler/ornek-veri.mjs` | Sisteme örnek veri yükler (2 öğretmen, 4 öğrenci, 4 ders, 9 kayıt, 7 ödev, PDF'li teslimler, puanlar). Yüklerken ekleme, **çıkarma** (yönetici öğrenciyi dersten çıkarır) ve yasak işlemleri dener. Canlı sistemdeki veriler bu betikle yüklendi. | **Canlı: 63 / 63, boş yerel veritabanı: 69 / 69 başarılı** |
 | `testler/arayuz-testi.mjs` | Playwright ile tarayıcıda bütün işlevleri uçtan uca dener (hesap açma → rol verme → ders → kayıt → ödev → dosyalı teslim → puan → kayıt silme). | **30 / 30 başarılı** |
 
 Yerelde çalıştırmak için (Docker gerekir):
@@ -125,6 +127,14 @@ npm run test:rls
 npm run build && npm start        # ayrı bir terminalde
 node testler/arayuz-testi.mjs
 ```
+
+Örnek verileri boş bir veritabanına yüklemek için (önce ilk yönetici atanmış olmalı):
+
+```bash
+YONETICI_EMAIL=... YONETICI_SIFRE=... node testler/ornek-veri.mjs
+```
+
+Örnek hesaplar ve adım adım gösterim senaryosu: [GOSTERIM.md](GOSTERIM.md)
 
 ## 5. Güvenlik notları
 
