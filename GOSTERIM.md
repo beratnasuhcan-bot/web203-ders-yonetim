@@ -31,6 +31,10 @@ Teslimler:
 - **Zeynep:** SQL Sorguları ödevini metin ile teslim etti (puanlanmadı).
 - **Emre:** SQL Sorguları ödevini teslim etti (70 puan), sonra **yönetici onu WEB203'ten çıkardı**. Emre artık bu dersin diğer ödevlerini göremiyor, ama aldığı 70 puanı hâlâ görüyor. HTML/CSS ödevini PDF ile teslim etti.
 
+Staj dosyaları (ek sayfa):
+- **Elif:** Staj defterini yükledi, yönetici **onayladı** (not: "Staj defteri eksiksiz, onaylandı.").
+- **Can:** Staj raporunu yükledi, **inceleme bekliyor**.
+
 ## Adım adım gösterim (ekleme, çıkarma ve yetkiler)
 
 Her adımdan sonra sağ üstteki **Oturumu kapat** düğmesiyle çıkıp diğer hesapla girin.
@@ -57,7 +61,14 @@ Her adımdan sonra sağ üstteki **Oturumu kapat** düğmesiyle çıkıp diğer 
 - **Çıkarma:** WEB205'ten Zeynep'i çıkarın. Sonra Zeynep ile girdiğinizde WEB205'in yeni ödevlerini göremediğini, ama aldığı 90 puanı hâlâ gördüğünü gösterin.
 - **Ekleme:** Zeynep'i yönetici olarak tekrar derse ekleyin.
 
-**5. Hazır örnek:** emre.sahin@example.com ile girin. **Teslimlerim ve Puanlarım** sayfasında, çıkarıldığı WEB203 dersinden aldığı 70 puanı hâlâ görür.
+**5. Staj dosyaları (ek sayfa):**
+- Öğrenci hesabıyla (ör. Zeynep) girin. Menüden **Staj Dosyalarım** sayfasını açın, belge türünü seçip bir PDF yükleyin; durumu "İnceleme bekliyor" olur.
+- PDF olmayan bir dosya seçmeyi deneyin: reddedilir.
+- Yönetici hesabıyla **Staj Dosyaları** sayfasına girin. Dosyayı öğrenci adıyla görün, açın, **Onaylandı** seçip not yazın ve **Kaydet**'e basın.
+- Öğrenci hesabıyla tekrar girin: "Onaylandı" ve not görünür, onaylanan dosyanın **Sil** düğmesi kalkmıştır.
+- Öğretmen hesabıyla adres çubuğuna `/staj` yazın: "erişim yetkiniz yok" uyarısı çıkar.
+
+**6. Hazır örnek:** emre.sahin@example.com ile girin. **Teslimlerim ve Puanlarım** sayfasında, çıkarıldığı WEB203 dersinden aldığı 70 puanı hâlâ görür.
 
 ## Hoca "veritabanında da kurallar var mı?" diye sorarsa
 

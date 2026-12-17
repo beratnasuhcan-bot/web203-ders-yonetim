@@ -1,17 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
-import { KOVA } from "@/lib/sabitler";
+import { KOVA, STAJ_KOVA } from "@/lib/sabitler";
 
-// Teslim dosyasını açar: kullanıcının oturumuyla 60 saniyelik imzalı
+// Teslim dosyasını (ya da ?kova=staj ile staj dosyasını) açar: kullanıcının oturumuyla 60 saniyelik imzalı
 // bağlantı oluşturur. Kullanıcının dosyayı görme yetkisi yoksa
 // storage.objects üzerindeki RLS politikası isteği reddeder.
 export async function GET(istek: NextRequest) {
   const yol = istek.nextUrl.searchParams.get("yol");
   if (!yol) return new NextResponse("Dosya yolu belirtilmedi.", { status: 400 });
 
+  const kova = istek.nextUrl.searchParams.get("kova") === "staj" ? STAJ_KOVA : KOVA;
+
   const supabase = await createClient();
-  const { data, error } = await supabase.storage.from(KOVA).createSignedUrl(yol, 60);
+  const { data, error } = await supabase.storage.from(kova).createSignedUrl(yol, 60);
   if (error || !data) {
     return new NextResponse("Bu dosyayı görme yetkiniz yok ya da dosya bulunamadı.", {
       status: 403,

@@ -79,3 +79,31 @@ export function hataMesaji(hata: SupabaseHatasi | null | undefined): string {
     return "Bu işlem için yetkiniz yok.";
   return mesaj || "Bilinmeyen bir hata oluştu.";
 }
+
+// Storage'a yüklenecek dosya adı: Türkçe karakterler sadeleştirilir,
+// harf / rakam / . _ - dışındaki karakterler alt çizgi olur.
+export function guvenliDosyaAdi(ad: string) {
+  const tr: Record<string, string> = { ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", Ç: "C", Ğ: "G", İ: "I", Ö: "O", Ş: "S", Ü: "U" };
+  const temiz = ad
+    .replace(/[çğıöşüÇĞİÖŞÜ]/g, (h) => tr[h] ?? h)
+    .replace(/[^a-zA-Z0-9._-]+/g, "_")
+    .replace(/_+/g, "_")
+    .slice(-100);
+  return temiz || "dosya";
+}
+
+export type StajTuru = "basvuru_formu" | "staj_defteri" | "staj_raporu" | "degerlendirme_formu" | "diger";
+export const STAJ_TURLERI: Record<StajTuru, string> = {
+  basvuru_formu: "Staj başvuru formu",
+  staj_defteri: "Staj defteri",
+  staj_raporu: "Staj raporu",
+  degerlendirme_formu: "İşyeri değerlendirme formu",
+  diger: "Diğer",
+};
+
+export type StajDurumu = "bekliyor" | "onaylandi" | "reddedildi";
+export const STAJ_DURUMLARI: Record<StajDurumu, { yazi: string; sinif: string }> = {
+  bekliyor: { yazi: "İnceleme bekliyor", sinif: "" },
+  onaylandi: { yazi: "Onaylandı", sinif: "yesil" },
+  reddedildi: { yazi: "Reddedildi", sinif: "kirmizi" },
+};

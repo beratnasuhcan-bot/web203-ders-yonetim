@@ -9,19 +9,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { KOVA } from "@/lib/sabitler";
-import { hataMesaji } from "@/lib/yardimci";
+import { guvenliDosyaAdi, hataMesaji } from "@/lib/yardimci";
 
 const EN_BUYUK_BOYUT = 10 * 1024 * 1024; // 10 MB
-
-function guvenliDosyaAdi(ad: string) {
-  const tr: Record<string, string> = { ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", Ç: "C", Ğ: "G", İ: "I", Ö: "O", Ş: "S", Ü: "U" };
-  const temiz = ad
-    .replace(/[çğıöşüÇĞİÖŞÜ]/g, (h) => tr[h] ?? h)
-    .replace(/[^a-zA-Z0-9._-]+/g, "_")
-    .replace(/_+/g, "_")
-    .slice(-100);
-  return temiz || "dosya";
-}
 
 export default function TeslimFormu({
   odevId,
