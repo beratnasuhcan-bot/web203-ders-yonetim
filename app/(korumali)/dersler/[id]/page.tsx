@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Bildirim from "@/components/Bildirim";
+import MateryalFormu from "@/components/MateryalFormu";
 import TeslimFormu from "@/components/TeslimFormu";
 import TeslimTablosu, { type TeslimSatiri } from "@/components/TeslimTablosu";
 import {
@@ -8,12 +9,13 @@ import {
   dersGuncelle,
   dersOgretmeniDegistir,
   kayitSil,
+  materyalSil,
   odevEkle,
   ogrenciKaydet,
 } from "@/app/islemler";
 import { profilGetir } from "@/lib/oturum";
 import { createClient } from "@/lib/supabase/server";
-import { adSoyad, gecMi, tarihYaz } from "@/lib/yardimci";
+import { adSoyad, dosyaAdi, gecMi, tarihYaz } from "@/lib/yardimci";
 import type { SayfaParams } from "@/lib/sayfa";
 
 type Ders = {
@@ -29,6 +31,13 @@ type Odev = {
   baslik: string;
   aciklama: string | null;
   son_teslim: string;
+};
+type Materyal = {
+  id: number;
+  baslik: string;
+  aciklama: string | null;
+  dosya_yolu: string;
+  yuklenme_tarihi: string;
 };
 type Kayit = {
   id: number;
@@ -93,6 +102,18 @@ export default async function DersAyrinti({
     .returns<Odev[]>();
   const odevler = ogrenci && !kayitli ? [] : (odevlerHam ?? []);
 
+  // Ders materyalleri (RLS: dersin öğretmeni, kayıtlı öğrenciler ve yönetici görür)
+  let materyaller: Materyal[] = [];
+  if (yonetici || dersinOgretmeni || kayitli) {
+    const { data } = await supabase
+      .from("ders_materyalleri")
+      .select("id, baslik, aciklama, dosya_yolu, yuklenme_tarihi")
+      .eq("ders_id", ders.id)
+      .order("yuklenme_tarihi")
+      .returns<Materyal[]>();
+    materyaller = data ?? [];
+  }
+
   // Teslimler
   const odevIdleri = odevler.map((o) => o.id);
   let teslimler: TeslimSatiri[] = [];
@@ -135,7 +156,7 @@ export default async function DersAyrinti({
       {/* ---------------- Öğrenci: kayıt durumu ---------------- */}
       {ogrenci && !kayitli && (
         <section className="kart">
-          <p>Bu derse kayıtlı değilsiniz. Ödevleri görmek için kaydolun.</p>
+          <p>Bu derse kayıtlı değilsiniz. Ödevleri ve ders materyallerini görmek için kaydolun.</p>
           <form action={derseKaydol}>
             <input type="hidden" name="geri" value={geri} />
             <input type="hidden" name="ders_id" value={ders.id} />
@@ -235,6 +256,55 @@ export default async function DersAyrinti({
                           <button type="submit" className="tehlike kucuk">
                             Kaydı sil
                           </button>
+                        </form>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      )}
+
+      {/* ---------------- Ders materyalleri (slaytlar, notlar) ---------------- */}
+      {(dersinOgretmeni || yonetici || kayitli) && (
+        <section className="kart" id="materyaller">
+          <h2>Ders Materyalleri ({materyaller.length})</h2>
+
+          {(dersinOgretmeni || yonetici) && (
+            <details className="kart">
+              <summary>Yeni materyal yükle (slayt, PDF, sunum)</summary>
+              <MateryalFormu dersId={ders.id} geri={geri} />
+            </details>
+          )}
+
+          {materyaller.length === 0 ? (
+            <p className="soluk">Bu derse henüz materyal yüklenmedi.</p>
+          ) : (
+            <table>
+              <thead>
+                <tr><th>Materyal</th><th>Dosya</th><th>Yüklenme</th>{(dersinOgretmeni || yonetici) && <th></th>}</tr>
+              </thead>
+              <tbody>
+                {materyaller.map((m) => (
+                  <tr key={m.id}>
+                    <td>
+                      <strong>{m.baslik}</strong>
+                      {m.aciklama && <div className="soluk">{m.aciklama}</div>}
+                    </td>
+                    <td className="teslim-icerik">
+                      <a href={`/dosya?kova=materyal&yol=${encodeURIComponent(m.dosya_yolu)}`} target="_blank">
+                        📎 {dosyaAdi(m.dosya_yolu)}
+                      </a>
+                    </td>
+                    <td>{tarihYaz(m.yuklenme_tarihi)}</td>
+                    {(dersinOgretmeni || yonetici) && (
+                      <td>
+                        <form action={materyalSil}>
+                          <input type="hidden" name="geri" value={geri} />
+                          <input type="hidden" name="materyal_id" value={m.id} />
+                          <button type="submit" className="tehlike kucuk">Sil</button>
                         </form>
                       </td>
                     )}

@@ -92,18 +92,7 @@ export function guvenliDosyaAdi(ad: string) {
   return temiz || "dosya";
 }
 
-export type StajTuru = "basvuru_formu" | "staj_defteri" | "staj_raporu" | "degerlendirme_formu" | "diger";
-export const STAJ_TURLERI: Record<StajTuru, string> = {
-  basvuru_formu: "Staj başvuru formu",
-  staj_defteri: "Staj defteri",
-  staj_raporu: "Staj raporu",
-  degerlendirme_formu: "İşyeri değerlendirme formu",
-  diger: "Diğer",
-};
-
-export type StajDurumu = "bekliyor" | "onaylandi" | "reddedildi";
-export const STAJ_DURUMLARI: Record<StajDurumu, { yazi: string; sinif: string }> = {
-  bekliyor: { yazi: "İnceleme bekliyor", sinif: "" },
-  onaylandi: { yazi: "Onaylandı", sinif: "yesil" },
-  reddedildi: { yazi: "Reddedildi", sinif: "kirmizi" },
-};
+// Storage yolundan gösterilecek dosya adı ("12/1734…-hafta1.pdf" → "hafta1.pdf").
+export function dosyaAdi(yol: string) {
+  return (yol.split("/").pop() ?? "").replace(/^\d+-/, "");
+}

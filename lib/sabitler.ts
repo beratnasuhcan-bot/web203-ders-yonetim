@@ -1,2 +1,2 @@
 export const KOVA = "teslim-dosyalari";
-export const STAJ_KOVA = "staj-dosyalari";
+export const MATERYAL_KOVA = "ders-materyalleri";

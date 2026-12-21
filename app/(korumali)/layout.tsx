@@ -18,8 +18,7 @@ export default async function KorumaliDuzen({
     baglantilar.push(
       { href: "/derslerim", yazi: "Derslerim" },
       { href: "/odevlerim", yazi: "Ödevlerim" },
-      { href: "/teslimlerim", yazi: "Teslimlerim ve Puanlarım" },
-      { href: "/staj", yazi: "Staj Dosyalarım" }
+      { href: "/teslimlerim", yazi: "Teslimlerim ve Puanlarım" }
     );
   }
   if (profil.rol === "ogretmen") {
@@ -28,8 +27,7 @@ export default async function KorumaliDuzen({
   if (profil.rol === "yonetici") {
     baglantilar.push(
       { href: "/yonetim", yazi: "Kayıtlar, Ödevler, Teslimler" },
-      { href: "/yonetim/kullanicilar", yazi: "Kullanıcılar ve Roller" },
-      { href: "/staj", yazi: "Staj Dosyaları" }
+      { href: "/yonetim/kullanicilar", yazi: "Kullanıcılar ve Roller" }
     );
   }
 

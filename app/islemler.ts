@@ -11,7 +11,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { profilGetir } from "@/lib/oturum";
 import { hataMesaji, yerelTarihiIsoyaCevir, type Rol } from "@/lib/yardimci";
-import { STAJ_KOVA } from "@/lib/sabitler";
+import { MATERYAL_KOVA } from "@/lib/sabitler";
 
 function metin(fd: FormData, ad: string): string {
   const d = fd.get(ad);
@@ -183,38 +183,20 @@ export async function rolDegistir(fd: FormData) {
   sonuc(geri, "mesaj", "Kullanıcının rolü güncellendi.");
 }
 
-// ---------------------------------------------------------- staj dosyaları
+// ------------------------------------------------------- ders materyalleri
 
-// Öğrenci, henüz incelenmemiş staj dosyasını siler (önce tablo satırı,
-// sonra Storage'daki dosya). İncelenmiş dosyayı RLS silmeye izin vermez.
-export async function stajDosyasiSil(fd: FormData) {
+// Dersin öğretmeni ya da yönetici materyali siler (önce tablo satırı,
+// sonra Storage'daki dosya). Yetkiyi RLS denetler.
+export async function materyalSil(fd: FormData) {
   const geri = geriAdresi(fd);
   const supabase = await createClient();
   const { data, error } = await supabase
-    .from("staj_dosyalari")
+    .from("ders_materyalleri")
     .delete()
-    .eq("id", metin(fd, "staj_id"))
+    .eq("id", metin(fd, "materyal_id"))
     .select("dosya_yolu");
   if (error) sonuc(geri, "hata", hataMesaji(error));
-  if (!data?.length)
-    sonuc(geri, "hata", "Bu dosya silinemez: yalnızca kendi dosyanızı ve henüz incelenmemiş dosyaları silebilirsiniz.");
-  await supabase.storage.from(STAJ_KOVA).remove([data[0].dosya_yolu as string]);
-  sonuc(geri, "mesaj", "Staj dosyası silindi.");
-}
-
-// Yönetici staj dosyasını onaylar / reddeder ve isteğe bağlı not yazar.
-export async function stajDosyasiIncele(fd: FormData) {
-  const geri = geriAdresi(fd);
-  const supabase = await createClient();
-  const durum = metin(fd, "durum");
-  if (!["bekliyor", "onaylandi", "reddedildi"].includes(durum))
-    sonuc(geri, "hata", "Geçersiz durum.");
-  const { data, error } = await supabase
-    .from("staj_dosyalari")
-    .update({ durum, yonetici_notu: metin(fd, "yonetici_notu") || null })
-    .eq("id", metin(fd, "staj_id"))
-    .select("id");
-  if (error) sonuc(geri, "hata", hataMesaji(error));
-  if (!data?.length) sonuc(geri, "hata", "Staj dosyalarını yalnızca yönetici inceleyebilir.");
-  sonuc(geri, "mesaj", "Staj dosyasının durumu kaydedildi.");
+  if (!data?.length) sonuc(geri, "hata", "Materyali yalnızca dersin öğretmeni ya da yönetici silebilir.");
+  await supabase.storage.from(MATERYAL_KOVA).remove([data[0].dosya_yolu as string]);
+  sonuc(geri, "mesaj", "Materyal silindi.");
 }

@@ -13,7 +13,7 @@ WEB 203 Veritabanı Yönetim Sistemleri dersinin final projesi. Öğrenci, öğr
 
 Veritabanı tanımı:
 - Proje şartnamesindeki bütün yapı: [`supabase/migrations/20261216000000_ders_yonetim_semasi.sql`](supabase/migrations/20261216000000_ders_yonetim_semasi.sql)
-- Ek **Staj Dosyaları** sayfası: [`supabase/migrations/20261217000000_staj_dosyalari.sql`](supabase/migrations/20261217000000_staj_dosyalari.sql)
+- Ek **Ders Materyalleri** bölümü: [`supabase/migrations/20261221000000_ders_materyalleri.sql`](supabase/migrations/20261221000000_ders_materyalleri.sql)
 
 Kurulum ve yayımlama adımları: [KURULUM.md](KURULUM.md)
 
@@ -39,7 +39,7 @@ Kurulum ve yayımlama adımları: [KURULUM.md](KURULUM.md)
 | 2.5.4 | Öğretmen teslimleri öğrenci adıyla görür, dosyaları açar | `/dersler/[id]`, `/dosya` |
 | 2.6.1 | Öğretmen 0–100 arası puan verir | `/dersler/[id]` |
 | 2.6.2 | Öğrenci, kaydı silinse bile teslimlerini ve puanlarını görür | `/teslimlerim` |
-| Ek | **Staj dosyaları:** öğrenci staj belgelerini PDF olarak yükler, yönetici inceler (bkz. bölüm 3.1) | `/staj` |
+| Ek | **Ders materyalleri:** öğretmen derse slayt / PDF / sunum yükler, kayıtlı öğrenciler indirir (bkz. bölüm 3.1) | `/dersler/[id]` |
 
 ## 2. Veri modeli
 
@@ -111,22 +111,20 @@ Kurallar derste anlatılan biçimde yazılmıştır: her rol için ayrı, adı c
 
 **Öğrenci ve öğretmen kendi rolünü değiştiremez:** `kullanicilar` tablosundaki tek UPDATE kuralı *"Yönetici rolleri değiştirir"*dir ve `grant update (rol)` yalnızca rol sütununa izin verir. Ayrıca `rol_degisikligi_kontrol` tetikleyicisi yönetici olmayan birinin rol değiştirmesini reddeder. Hesap açarken meta veriye `rol: "yonetici"` yazılsa bile profil her zaman `ogrenci` olarak oluşur.
 
-### 3.1 Ek sayfa: Staj Dosyaları (`/staj`)
+### 3.1 Ek bölüm: Ders Materyalleri (slaytlar, notlar)
 
-Şartnamede istenenlerin dışında eklenmiş bir sayfadır. Aynı yöntemle yapılmıştır: kurallar veritabanında uygulanır.
+Şartnamede istenenlerin dışında eklenmiş bir bölümdür. Her dersin sayfasında (`/dersler/[id]`) bulunur ve aynı yöntemle yapılmıştır: kurallar veritabanında uygulanır.
 
-- **Öğrenci:** "Staj Dosyalarım" sayfasından belge türünü seçer (başvuru formu, staj defteri, staj raporu, işyeri değerlendirme formu, diğer), açıklama yazar ve PDF yükler. Dosyanın durumunu ve yöneticinin notunu görür. Henüz incelenmemiş dosyasını silip yenisini yükleyebilir.
-- **Yönetici:** "Staj Dosyaları" sayfasında bütün öğrencilerin belgelerini öğrenci adıyla görür, açar ve **onaylar / reddeder**. İsterse not yazar. Durum sayıları ve filtre de bu sayfadadır.
-- **Öğretmen ve oturum açmamış kullanıcı:** bu kayıtlara ve dosyalara erişemez.
+- **Dersin öğretmeni ve yönetici:** başlık, açıklama ve dosya (PDF, ppt, pptx, doc, docx; en fazla 20 MB) ile materyal yükler ve siler.
+- **Derse kayıtlı öğrenci:** materyalleri görür ve indirir. Dersten çıkarılan öğrenci erişimini hemen kaybeder.
+- **Derse kayıtlı olmayan öğrenci, başka dersin öğretmeni ve oturum açmamış kullanıcı:** materyalleri göremez, dosyaları açamaz.
 
 | Öğe | Nasıl sağlandı |
 |---|---|
-| Tablo `staj_dosyalari` | `ogrenci_id` → `kullanicilar` **CASCADE**; `tur` ve `durum` için `CHECK`; `dosya_yolu` UNIQUE ve `CHECK` ile öğrencinin kendi klasöründe (`<ogrenci_id>/…`) |
-| Yeni dosya her zaman "bekliyor" | `staj_dosyasi_kontrol` tetikleyicisi; ayrıca `grant insert` `durum` sütununu kapsamaz |
-| Durumu yalnızca yönetici değiştirir | `grant update (durum, yonetici_notu)` + *"Yönetici staj dosyalarını inceler"* kuralı; inceleme zamanı tetikleyiciyle yazılır |
-| Kayıt yalnızca gerçekten yüklenmiş dosya için açılır | INSERT kuralında `exists (select 1 from storage.objects …)` |
-| İncelenmiş dosya silinemez | Tabloda *"Öğrenci incelenmemiş staj dosyasını siler"* (`durum = 'bekliyor'`), Storage'da da aynı koşul |
-| Dosyalar | Private bucket **`staj-dosyalari`**, yalnızca `application/pdf`, 10 MB. Öğrenci yalnızca kendi klasörüne yükler ve kendi dosyalarını açar; yönetici hepsini açar. Açma işlemi `/dosya?kova=staj&yol=…` (60 saniyelik imzalı bağlantı). |
+| Tablo `ders_materyalleri` | `ders_id` → `dersler` **CASCADE**; `baslik NOT NULL CHECK (length(trim(baslik)) > 0)`; `dosya_yolu` UNIQUE ve `CHECK` ile dersin klasöründe (`<ders_id>/…`) |
+| Kimin gördüğü | *"Öğretmen kendi derslerinin materyallerini görür"*, *"Öğrenci kayıtlı olduğu derslerin materyallerini görür"*, *"Yönetici bütün materyalleri görür"* (`private.dersin_ogretmeni_mi`, `private.derse_kayitli_mi`) |
+| Kimin eklediği / sildiği | *"Öğretmen ve yönetici derse materyal ekler"* (dosya gerçekten yüklenmiş olmalı: `exists (select 1 from storage.objects …)`), *"Öğretmen ve yönetici materyal siler"*; `grant insert` yalnızca `ders_id, baslik, aciklama, dosya_yolu` sütunlarına |
+| Dosyalar | Private bucket **`ders-materyalleri`**, yalnızca PDF / PowerPoint / Word, 20 MB. Dosyanın dersi yoldan `private.materyal_dersi(name)` ile bulunur; yükleme ve silme dersin öğretmeni ile yöneticiye, açma bunlara ve derse kayıtlı öğrencilere açıktır. Açma işlemi `/dosya?kova=materyal&yol=…` (60 saniyelik imzalı bağlantı). |
 
 ## 4. Testler
 
@@ -134,7 +132,7 @@ Kurallar derste anlatılan biçimde yazılmıştır: her rol için ayrı, adı c
 |---|---|---|
 | `testler/rls-testi.mjs` | Uygulamayı kullanmadan **doğrudan Supabase API'sine** öğrenci/öğretmen/yönetici/oturumsuz kullanıcı olarak istek gönderir. Bütün kısıtları, RLS'i ve Storage kurallarını dener. | **114 / 114 başarılı** |
 | Ders 04'teki tasarım denetim sorgusu | Tablo adları, anahtarlar, yabancı anahtar türleri, `on delete` seçenekleri, `not null`, tekrar eden eşleşmeler | **TAMAM – HATA yok, uyarı yok** |
-| `testler/staj-testi.mjs` | Staj dosyaları kurallarını doğrudan Supabase API'sine istek göndererek dener: PDF dışı dosya, başkasının klasörü, başkası adına kayıt, durumu öğrencinin değiştirmesi, öğretmenin ve oturumsuz kullanıcının erişimi, onaylanmış dosyanın silinmesi… | **Canlı: 24 / 24, yerel: 24 / 24 başarılı** |
+| `testler/materyal-testi.mjs` | Ders materyalleri kurallarını doğrudan Supabase API'sine istek göndererek dener: öğretmen / yönetici yükler ve siler; öğrenci ve başka dersin öğretmeni yükleyemez, silemez; kayıtlı olmayan ve dersten çıkarılan öğrenci göremez; izin verilmeyen dosya türü reddedilir… | **Canlı: 32 / 32, yerel: 32 / 32 başarılı** |
 | `testler/ornek-veri.mjs` | Sisteme örnek veri yükler (2 öğretmen, 4 öğrenci, 4 ders, 9 kayıt, 7 ödev, PDF'li teslimler, puanlar). Yüklerken ekleme, **çıkarma** (yönetici öğrenciyi dersten çıkarır) ve yasak işlemleri dener. Canlı sistemdeki veriler bu betikle yüklendi. | **Canlı: 63 / 63, boş yerel veritabanı: 69 / 69 başarılı** |
 | `testler/arayuz-testi.mjs` | Playwright ile tarayıcıda bütün işlevleri uçtan uca dener (hesap açma → rol verme → ders → kayıt → ödev → dosyalı teslim → puan → kayıt silme). | **30 / 30 başarılı** |
 
@@ -174,6 +172,6 @@ app/islemler.ts                                  ← formların sunucu işlemler
 app/giris, app/kayit                             ← hesap açma / oturum açma
 app/(korumali)/…                                 ← oturum gerektiren sayfalar
 components/TeslimFormu.tsx                       ← dosyalı teslim (Storage'a yükleme)
-app/(korumali)/staj, components/StajFormu.tsx    ← ek: staj dosyaları sayfası
+components/MateryalFormu.tsx                     ← ek: ders materyali (slayt) yükleme
 testler/                                         ← RLS ve arayüz testleri
 ```
